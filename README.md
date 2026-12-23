@@ -1,32 +1,50 @@
-# NutriCare 🌿
+# NutriCare
 
-**Beslenme ve ilaç–besin etkileşimleri için kaynaklı sohbet asistanı.**
+A chat assistant for nutrition and food–drug interactions that answers from database records and cites its sources. Developed as a TÜBİTAK 2209-A research project.
 
-[🌐 Canlı uygulama — www.nutricaretek.com](https://www.nutricaretek.com)
+**Live application:** [www.nutricaretek.com](https://www.nutricaretek.com)
 
-NutriCare, sorudaki besin ve ilaç adlarını çıkarır; Supabase/Postgres kayıtlarını MCP üzerinden sorgular ve yanıtını ilgili kayıtlar ile kaynaklarına dayandırır. Veri bulunmadığında bunu belirtir. Belirsiz klinik durumlarda hekime danışmayı önerir; kendisini gerçek hekim olarak tanıtmaz, tanı veya kişiye özel reçete üretmez.
+![NutriCare chat and database search](public/readme/nutricare-demo.gif)
 
-## Kısa tanıtım
+## How it works
 
-![NutriCare sohbet ve veritabanı araması](public/readme/nutricare-demo.gif)
-
-## Mimari
+NutriCare extracts food and drug names from a question, looks them up in a Supabase/PostgreSQL database through the Model Context Protocol (MCP), and writes an answer based on the matching records and their sources.
 
 ```mermaid
 flowchart LR
-    U[Soru] --> E[Gemini: besin / ilaç çıkarımı]
-    E --> V[Şema doğrulaması]
-    V --> M[MCP: salt okunur klinik arama]
-    M --> D[(Supabase / Postgres + RLS)]
-    D --> R[Tüm eşleşen kaynak satırları]
-    R --> A[Gemini: kaynaklı yanıt]
+    U[Question] --> E[Gemini: extract food and drug names]
+    E --> V[Schema validation]
+    V --> M[MCP: read-only clinical search]
+    M --> D[(Supabase / PostgreSQL + RLS)]
+    D --> R[Matching source records]
+    R --> A[Gemini: answer with sources]
 ```
 
-İlk veri seti 159 satır içerir. 
+- States clearly when no matching record exists.
+- Recommends consulting a physician when the clinical situation is unclear.
+- Provides direct food and drug search alongside chat.
+- The initial dataset contains 159 records.
 
-## Teknoloji ve teşekkür
+> NutriCare is for information only. It does not diagnose, prescribe or replace professional medical advice.
 
-Next.js · React · TypeScript · Tailwind CSS · Supabase Auth/Postgres · Google Gemini · Model Context Protocol SDK.
+## Technology
 
-NutriCare, [Chatbot UI](https://github.com/mckaywrigley/chatbot-ui) tabanından geliştirilmiştir. Lisans bilgileri [license](license) dosyasındadır.
+Next.js, React, TypeScript, Tailwind CSS, Supabase (Auth and PostgreSQL), Google Gemini and the Model Context Protocol SDK.
 
+## Local development
+
+Requires Node.js 20, Docker and the Supabase CLI.
+
+```bash
+npm install
+supabase start
+cp .env.local.example .env.local   # add the Supabase values and GOOGLE_GEMINI_API_KEY
+npm run db-types
+npm run dev
+```
+
+Run the unit tests with `npm test` and the type check with `npm run type-check`.
+
+## Acknowledgements and license
+
+NutriCare is built on [Chatbot UI](https://github.com/mckaywrigley/chatbot-ui) by Mckay Wrigley. Released under the [MIT License](license).
